@@ -5,7 +5,9 @@
 //   bend Text.bend -o text.mjs && node probe/case.mjs ./text.mjs
 //
 // Prints "case ok" and exits 0 when every one agrees.
-const T = (await import(process.argv[2])).default;
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+const T = (await import(pathToFileURL(resolve(process.argv[2])).href)).default;
 const lower = T["tx.lower"], upper = T["tx.upper"];
 let bad = 0, n = 0;
 const no = (what, s, got, want) => {
