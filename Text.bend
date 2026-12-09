@@ -189,18 +189,54 @@ def tx.strip.lines(ls: List<&2, String>) -> List<&2, String>:
 # Data.Text's toLower: each code point's default lower case (Case.bend:
 # Unicode's mapping, unconditional, as Data.Text's; U+0130 becomes two code
 # points). It is a morphism of text: the lower case of a ++ b is that of a,
-# then that of b (PROPOSED.bend, lower_append).
-def tx.lower(s: String) -> String:
+# then that of b (PROPOSED.bend, lower_append). tx.lower.spec says it;
+# tx.lower does it in a loop, each piece reversed onto what it has made,
+# then the whole reversed (so text of any length: the definition's
+# recursion is one call deep per character, past what a browser's stack
+# holds for a long text), and is proved to make what the spec makes
+# (lower_spec).
+def tx.lower.spec(s: String) -> String:
   match s:
     case SNil{}:
       SNil{}
     case SCon{Chr{c}, t}:
-      String.append(K.tx.lower.c(c), tx.lower(t))
+      String.append(K.tx.lower.c(c), tx.lower.spec(t))
 
-# Data.Text's toUpper (U+00DF becomes SS, U+0149 two code points, ...)
-def tx.upper(s: String) -> String:
+# s reversed onto acc (a loop)
+def tx.rev.onto(s: String, acc: String) -> String:
+  match s:
+    case SNil{}:
+      acc
+    case SCon{h, t}:
+      tx.rev.onto(t, SCon{h, acc})
+
+# s's lower case, reversed onto acc (a loop)
+def tx.lower.rev(s: String, acc: String) -> String:
+  match s:
+    case SNil{}:
+      acc
+    case SCon{Chr{c}, t}:
+      tx.lower.rev(t, tx.rev.onto(K.tx.lower.c(c), acc))
+
+def tx.lower(s: String) -> String:
+  tx.rev.onto(tx.lower.rev(s, ""), "")
+
+# Data.Text's toUpper (U+00DF becomes SS, U+0149 two code points, ...), in
+# a loop as tx.lower (upper_spec)
+def tx.upper.spec(s: String) -> String:
   match s:
     case SNil{}:
       SNil{}
     case SCon{Chr{c}, t}:
-      String.append(K.tx.upper.c(c), tx.upper(t))
+      String.append(K.tx.upper.c(c), tx.upper.spec(t))
+
+# s's upper case, reversed onto acc (a loop)
+def tx.upper.rev(s: String, acc: String) -> String:
+  match s:
+    case SNil{}:
+      acc
+    case SCon{Chr{c}, t}:
+      tx.upper.rev(t, tx.rev.onto(K.tx.upper.c(c), acc))
+
+def tx.upper(s: String) -> String:
+  tx.rev.onto(tx.upper.rev(s, ""), "")

@@ -13,15 +13,26 @@ every code point, as runs looked up in a balanced tree (ASCII first, about
 eight comparisons past it); it is written by `probe/casegen.mjs` from the
 JavaScript engine's own tables (Bend has no copy of Unicode's data), and
 `probe/case.mjs` checks the compiled module against that engine on all
-1,112,064 code points and on texts.
+1,112,064 code points and on texts. `tx.lower.spec` and `tx.upper.spec` are
+the definitions (a code point's case, then the rest's); `tx.lower` and
+`tx.upper` do it in a loop (each code point's case reversed onto what they
+have made, the whole reversed once), so a text of any length: the
+definition, compiled to JavaScript, is a call deep per character and
+overflowed node's stack at 9,000 characters (a page lower-casing a
+patient's joined diagnoses for its search); the loop did 300,000 in 0.18 s.
 
 **Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
 --verdict`: ALL PROOFS CHECK): case is a morphism of text, the case of two
 pieces joined is their cases joined (`lower_append`, `upper_append`), and
 the empty text's is the empty text (`lower_empty`, `upper_empty`); with the
 values `lower_names` and `upper_names` (Latin-1, a code point that becomes
-two). Mutants (`./mutants.sh`, each caught): lower-ascii-only,
-lower-forgets-rest, upper-empty-is-a-space, upper-latin1-shifted.
+two); and the loops make what the definitions make (`lower_spec`,
+`upper_spec`: what a loop has made, reversed onto the rest, is what it
+started from, then the definition's text, then the rest). Mutants
+(`./mutants.sh`, each caught): lower-ascii-only, lower-forgets-rest,
+lower-loop-not-reversed, lower-spec-forgets-rest, upper-empty-is-a-space,
+upper-latin1-shifted, upper-loop-keeps-case.
+
 ## This repository
 
 Written for mugen-app (mugen's chat in a browser) as part of its Bend

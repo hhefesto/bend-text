@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-09 13:05:03.266987214 -0600
++++ b/Text.bend	2026-12-09 13:05:03.267974619 -0600
+@@ -200,7 +200,7 @@
+     case SNil{}:
+       SNil{}
+     case SCon{Chr{c}, t}:
+-      String.append(K.tx.lower.c(c), tx.lower.spec(t))
++      K.tx.lower.c(c)
+ 
+ # s reversed onto acc (a loop)
+ def tx.rev.onto(s: String, acc: String) -> String:

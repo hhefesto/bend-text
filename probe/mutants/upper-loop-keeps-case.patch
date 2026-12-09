@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-09 13:05:03.249312942 -0600
++++ b/Text.bend	2026-12-09 13:05:03.250974491 -0600
+@@ -236,7 +236,7 @@
+     case SNil{}:
+       acc
+     case SCon{Chr{c}, t}:
+-      tx.upper.rev(t, tx.rev.onto(K.tx.upper.c(c), acc))
++      tx.upper.rev(t, SCon{Chr{c}, acc})
+ 
+ def tx.upper(s: String) -> String:
+   tx.rev.onto(tx.upper.rev(s, ""), "")

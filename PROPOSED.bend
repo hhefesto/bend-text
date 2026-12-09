@@ -19,6 +19,17 @@ law upper_append:
   for +b: String
   {X.tx.upper(String.append(a, b)) == String.append(X.tx.upper(a), X.tx.upper(b)) : String}
 
+# The loops make what the definitions make: tx.lower (a loop, for text of
+# any length) is tx.lower.spec (the definition, a call deep per
+# character), and so tx.upper.
+law lower_spec:
+  for +s: String
+  {X.tx.lower(s) == X.tx.lower.spec(s) : String}
+
+law upper_spec:
+  for +s: String
+  {X.tx.upper(s) == X.tx.upper.spec(s) : String}
+
 law lower_empty:
   {X.tx.lower("") == "" : String}
 

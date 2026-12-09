@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-09 13:05:03.231808681 -0600
++++ b/Text.bend	2026-12-09 13:05:03.232974356 -0600
+@@ -219,7 +219,7 @@
+       tx.lower.rev(t, tx.rev.onto(K.tx.lower.c(c), acc))
+ 
+ def tx.lower(s: String) -> String:
+-  tx.rev.onto(tx.lower.rev(s, ""), "")
++  tx.lower.rev(s, "")
+ 
+ # Data.Text's toUpper (U+00DF becomes SS, U+0149 two code points, ...), in
+ # a loop as tx.lower (upper_spec)
