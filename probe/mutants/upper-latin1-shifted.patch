@@ -1,0 +1,11 @@
+--- a/Case.bend	2026-12-08 20:20:12.698934888 -0600
++++ b/Case.bend	2026-12-08 20:20:12.700694727 -0600
+@@ -1357,7 +1357,7 @@
+ 
+ # U+00E0..U+00F6
+ def tx.upper.t11(+c: U32) -> String:
+-  tx.case.run(c, 224, 246, 1, False{}, 32)
++  tx.case.run(c, 224, 246, 1, False{}, 31)
+ 
+ # U+00F8..U+00FE
+ def tx.upper.t12(+c: U32) -> String:

@@ -1,9 +1,10 @@
 import Base
+import ./Case.bend as K
 
 # Text: what the Haskell backend does with Data.Text and Data.Char, on
 # Bend's String (a list of code points): white space as Data.Char.isSpace
 # has it, strip, words, lines, breaking and splitting on a needle, prefixes
-# and infixes, cutting from the end.
+# and infixes, cutting from the end, and case (toLower, toUpper).
 #
 # What each means is Data.Text's function of the same name, on the same
 # code points; probe/Text.bend checks them on examples.
@@ -181,3 +182,25 @@ def tx.strip.lines(ls: List<&2, String>) -> List<&2, String>:
       []
     case Con{l, t}:
       tx.strip.start(l) <> tx.strip.lines(t)
+
+# Case
+# ----
+
+# Data.Text's toLower: each code point's default lower case (Case.bend:
+# Unicode's mapping, unconditional, as Data.Text's; U+0130 becomes two code
+# points). It is a morphism of text: the lower case of a ++ b is that of a,
+# then that of b (PROPOSED.bend, lower_append).
+def tx.lower(s: String) -> String:
+  match s:
+    case SNil{}:
+      SNil{}
+    case SCon{Chr{c}, t}:
+      String.append(K.tx.lower.c(c), tx.lower(t))
+
+# Data.Text's toUpper (U+00DF becomes SS, U+0149 two code points, ...)
+def tx.upper(s: String) -> String:
+  match s:
+    case SNil{}:
+      SNil{}
+    case SCon{Chr{c}, t}:
+      String.append(K.tx.upper.c(c), tx.upper(t))

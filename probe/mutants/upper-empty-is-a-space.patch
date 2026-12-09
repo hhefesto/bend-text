@@ -1,0 +1,10 @@
+--- a/Text.bend	2026-12-08 20:20:12.679785397 -0600
++++ b/Text.bend	2026-12-08 20:20:12.680694586 -0600
+@@ -201,6 +201,6 @@
+ def tx.upper(s: String) -> String:
+   match s:
+     case SNil{}:
+-      SNil{}
++      " "
+     case SCon{Chr{c}, t}:
+       String.append(K.tx.upper.c(c), tx.upper(t))

@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-08 20:20:12.659672664 -0600
++++ b/Text.bend	2026-12-08 20:20:12.661694452 -0600
+@@ -195,7 +195,7 @@
+     case SNil{}:
+       SNil{}
+     case SCon{Chr{c}, t}:
+-      String.append(K.tx.lower.c(c), tx.lower(t))
++      K.tx.lower.c(c)
+ 
+ # Data.Text's toUpper (U+00DF becomes SS, U+0149 two code points, ...)
+ def tx.upper(s: String) -> String:

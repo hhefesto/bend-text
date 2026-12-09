@@ -15,7 +15,7 @@
       bend = bend-frp.packages.${system}.bend;
       # the libraries this one imports (../bend-NAME/), put beside it
       deps = [  ];
-      modules = [ "Text" ];
+      modules = [ "Case" "Text" ];
       # modules over foreign (C) effects: the check names those defs, and
       # nothing else may fail
       foreign = [ ];
@@ -40,6 +40,21 @@
       '';
 
       checks.${system} = {
+        # its laws, proved, rechecked by the BendTT kernel
+        proofs = inSource "proofs" [ ] ''
+          bend PROOF.bend --verdict 2>&1 | tee proof.log
+          grep -qx 'ALL PROOFS CHECK' proof.log
+        '';
+        # each mistake in probe/mutants/ caught by the laws
+        mutants = inSource "mutants" [ pkgs.bash pkgs.patch ] ''
+          bash ./mutants.sh
+        '';
+        # toLower and toUpper against the JavaScript engine's case mapping (the
+        # same Unicode data as Data.Text's), on every code point
+        case = inSource "case" [ pkgs.nodejs ] ''
+          bend Text.bend -o text.mjs
+          node probe/case.mjs ./text.mjs
+        '';
         modules = inSource "modules" [ ] (lib.concatMapStrings (m: ''
           echo "== ${m}"
           bend ${m}.bend --check-only 2>&1 | tee m.log

@@ -1,0 +1,11 @@
+--- a/Case.bend	2026-12-08 20:20:12.642461552 -0600
++++ b/Case.bend	2026-12-08 20:20:12.643694325 -0600
+@@ -1342,7 +1342,7 @@
+ 
+ # toLower of one code point (186 runs and single code points past ASCII)
+ def tx.lower.c(+c: U32) -> String:
+-  tx.case.if(U32.is_lt(c, 128), u => tx.case.run(c, 65, 90, 1, True{}, 32), u => tx.lower.t0(c))
++  tx.case.if(U32.is_lt(c, 128), u => tx.case.run(c, 65, 90, 1, True{}, 32), u => SCon{Chr{c}, SNil{}})
+ 
+ # U+00B5
+ def tx.upper.t8(+c: U32) -> String:

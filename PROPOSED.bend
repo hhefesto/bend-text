@@ -1,0 +1,34 @@
+# Text's laws, proposed (for the human to move into a LAWS.bend, reword or
+# drop): PROOF.bend proves them.
+
+import Base
+import ./Text.bend as X
+
+# Case is a morphism of text (Elliott's type class morphism, for the monoid
+# of text): the lower case of two pieces joined is their lower cases joined,
+# and so for the upper case. With the empty text's case being the empty
+# text, this pins toLower and toUpper down to what each does to one code
+# point.
+law lower_append:
+  for +a: String
+  for +b: String
+  {X.tx.lower(String.append(a, b)) == String.append(X.tx.lower(a), X.tx.lower(b)) : String}
+
+law upper_append:
+  for +a: String
+  for +b: String
+  {X.tx.upper(String.append(a, b)) == String.append(X.tx.upper(a), X.tx.upper(b)) : String}
+
+law lower_empty:
+  {X.tx.lower("") == "" : String}
+
+law upper_empty:
+  {X.tx.upper("") == "" : String}
+
+# What it does to code points, on a name as patients' names are written
+# (ASCII, Latin-1, a code point that becomes two)
+law lower_names:
+  {X.tx.lower("ÁLVAREZ Núñez İ") == "álvarez núñez i̇" : String}
+
+law upper_names:
+  {X.tx.upper("Weiß ÿ çé") == "WEISS Ÿ ÇÉ" : String}
