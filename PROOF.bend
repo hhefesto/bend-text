@@ -3,6 +3,7 @@
 
 import Base
 import ./Case.bend as K
+import ./Uni.bend as U
 import ./Text.bend as X
 import ./PROPOSED.bend as Proposed
 
@@ -88,9 +89,28 @@ def upper_rev(s, acc, y):
       %rev_append(K.tx.upper.c(c), acc, String.append(X.tx.upper.spec(t), y)) : {X.tx.rev.onto(X.tx.upper.rev(SCon{Chr{c}, t}, acc), y) == _ : String}
       upper_rev(t, X.tx.rev.onto(K.tx.upper.c(c), acc), y)
 
+law fold_rev:
+  for s: String
+  for +acc: String
+  for +y: String
+  {X.tx.rev.onto(X.tx.fold.rev(s, acc), y) == X.tx.rev.onto(acc, String.append(X.tx.fold.spec(s), y)) : String}
+
+def fold_rev(s, acc, y):
+  match s:
+    case SNil{}:
+      {==}
+    case SCon{Chr{+c}, +t}:
+      %append_assoc(U.tx.fold.c(c), X.tx.fold.spec(t), y) : {X.tx.rev.onto(X.tx.fold.rev(SCon{Chr{c}, t}, acc), y) == X.tx.rev.onto(acc, _) : String}
+      %rev_append(U.tx.fold.c(c), acc, String.append(X.tx.fold.spec(t), y)) : {X.tx.rev.onto(X.tx.fold.rev(SCon{Chr{c}, t}, acc), y) == _ : String}
+      fold_rev(t, X.tx.rev.onto(U.tx.fold.c(c), acc), y)
+
 def Proposed.lower_spec(s):
   %append_nil(X.tx.lower.spec(s)) : {X.tx.lower(s) == _ : String}
   lower_rev(s, "", "")
+
+def Proposed.fold_spec(s):
+  %append_nil(X.tx.fold.spec(s)) : {X.tx.fold(s) == _ : String}
+  fold_rev(s, "", "")
 
 def Proposed.upper_spec(s):
   %append_nil(X.tx.upper.spec(s)) : {X.tx.upper(s) == _ : String}
@@ -141,6 +161,32 @@ def Proposed.upper_append(a, b):
   %Equal.sym(String, X.tx.upper(a), X.tx.upper.spec(a), Proposed.upper_spec(a)) : {X.tx.upper.spec(String.append(a, b)) == String.append(_, X.tx.upper(b)) : String}
   %Equal.sym(String, X.tx.upper(b), X.tx.upper.spec(b), Proposed.upper_spec(b)) : {X.tx.upper.spec(String.append(a, b)) == String.append(X.tx.upper.spec(a), _) : String}
   upper_spec_append(a, b)
+
+law fold_spec_append:
+  for +a: String
+  for +b: String
+  {X.tx.fold.spec(String.append(a, b)) == String.append(X.tx.fold.spec(a), X.tx.fold.spec(b)) : String}
+
+def fold_spec_append(a, b):
+  match a:
+    case SNil{}:
+      {==}
+    case SCon{Chr{c}, t}:
+      %append_assoc(U.tx.fold.c(c), X.tx.fold.spec(t), X.tx.fold.spec(b)) : {String.append(U.tx.fold.c(c), X.tx.fold.spec(String.append(t, b))) == _ : String}
+      %fold_spec_append(t, b) : {String.append(U.tx.fold.c(c), X.tx.fold.spec(String.append(t, b))) == String.append(U.tx.fold.c(c), _) : String}
+      {==}
+
+def Proposed.fold_append(a, b):
+  %Equal.sym(String, X.tx.fold(String.append(a, b)), X.tx.fold.spec(String.append(a, b)), Proposed.fold_spec(String.append(a, b))) : {_ == String.append(X.tx.fold(a), X.tx.fold(b)) : String}
+  %Equal.sym(String, X.tx.fold(a), X.tx.fold.spec(a), Proposed.fold_spec(a)) : {X.tx.fold.spec(String.append(a, b)) == String.append(_, X.tx.fold(b)) : String}
+  %Equal.sym(String, X.tx.fold(b), X.tx.fold.spec(b), Proposed.fold_spec(b)) : {X.tx.fold.spec(String.append(a, b)) == String.append(X.tx.fold.spec(a), _) : String}
+  fold_spec_append(a, b)
+
+def Proposed.fold_empty():
+  {==}
+
+def Proposed.fold_names():
+  {==}
 
 def Proposed.lower_empty():
   {==}

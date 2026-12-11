@@ -1,10 +1,11 @@
 # bend-text on the Bend hub: every module of it, so that an import of any
 # one (hhefesto-text@VERSION/FILE.bend) finds it: Text.bend (Data.Text's
 # functions on Bend's String: isSpace, strip, words, lines, splitOn,
-# breakOn, prefixes and suffixes, toLower, toUpper and toTitle; isLetter,
-# isMark, isNumber, isAlphaNum), Case.bend (every code point's default case
-# mapping, Unicode 16), Uni.bend (every code point's class and title case,
-# as GHC 9.10.3's base and text 2.1.3 have them); the laws in
+# breakOn, prefixes and suffixes, toLower, toUpper, toTitle and
+# toCaseFold; isLetter, isMark, isNumber, isAlphaNum), Case.bend (every
+# code point's default case mapping, Unicode 16), Uni.bend (every code
+# point's class, title case and case fold, as GHC 9.10.3's base and text
+# 2.1.3 have them); the laws in
 # PROPOSED.bend, proved in PROOF.bend.
 #
 # The README, tests and probes: https://github.com/hhefesto/bend-text.

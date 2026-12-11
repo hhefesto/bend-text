@@ -1,0 +1,11 @@
+--- a/Uni.bend	2026-12-11 02:18:46.224746640 -0600
++++ b/Uni.bend	2026-12-11 02:18:50.058133491 -0600
+@@ -8175,7 +8175,7 @@
+ 
+ def tx.fold.t.a0b2(+c: U32) -> String:
+   tx.uni.if(String, U32.is_lt(c, 223), u => tx.uni.if(String, U32.is_eq(c, 181), u => SCon{Chr{956}, ""}, u => K.tx.lower.c(c)),
+-    u => tx.uni.if(String, U32.is_eq(c, 223), u => SCon{Chr{115}, SCon{Chr{115}, ""}}, u => K.tx.lower.c(c)))
++    u => tx.uni.if(String, U32.is_eq(c, 223), u => SCon{Chr{223}, ""}, u => K.tx.lower.c(c)))
+ 
+ def tx.fold.t.a2b2(+c: U32) -> String:
+   tx.uni.if(String, U32.is_lt(c, 383), u => tx.uni.if(String, U32.is_eq(c, 329), u => SCon{Chr{700}, SCon{Chr{110}, ""}}, u => K.tx.lower.c(c)),

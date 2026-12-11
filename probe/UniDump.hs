@@ -7,6 +7,8 @@
 --                 (isNumber), 0 none of these
 --   T c d..       Data.Text's toTitle of c alone is d.. where it is not its
 --                 toUpper
+--   F c d..       Data.Text's toCaseFold of c alone is d.. where it is not
+--                 its toLower
 --
 --   runghc probe/UniDump.hs > probe/uni.txt   (GHC 9.10.3, text 2.1.3)
 import           Data.Char    (chr, isLetter, isMark, isNumber, ord)
@@ -29,6 +31,12 @@ main = do
                    t = T.toTitle s
                in if t /= T.toUpper s
                     then putStrLn (unwords ("T" : show n : map (show . ord) (T.unpack t)))
+                    else pure ())
+        [0 .. 0x10FFFF]
+  mapM_ (\n -> let s = T.singleton (chr n)
+                   f = T.toCaseFold s
+               in if f /= T.toLower s
+                    then putStrLn (unwords ("F" : show n : map (show . ord) (T.unpack f)))
                     else pure ())
         [0 .. 0x10FFFF]
 

@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-11 02:18:46.224702779 -0600
++++ b/Text.bend	2026-12-11 02:18:50.060133462 -0600
+@@ -297,7 +297,7 @@
+     case SNil{}:
+       acc
+     case SCon{Chr{c}, t}:
+-      tx.fold.rev(t, tx.rev.onto(U.tx.fold.c(c), acc))
++      tx.fold.rev(t, tx.rev.onto(K.tx.lower.c(c), acc))
+ 
+ def tx.fold(s: String) -> String:
+   tx.rev.onto(tx.fold.rev(s, ""), "")

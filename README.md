@@ -2,7 +2,8 @@
 
 What the backend does with Data.Text: `isSpace` (Latin-1 and Unicode's
 space separators), strip, words, lines, splitOn, breakOn, prefixes and
-suffixes, from the end, case (`tx.lower`, `tx.upper`, `tx.title`) and what
+suffixes, from the end, case (`tx.lower`, `tx.upper`, `tx.title`,
+`tx.fold`) and what
 Data.Char says a code point is (`tx.is.letter`, ...). Each means
 Data.Text's function of that name.
 
@@ -41,6 +42,15 @@ word of its own twice (title cased, then lower cased in its word):
 `runghc probe/TitleDump.hs > title.txt && ./title title.txt`, 4352 of 4352
 lines the same (by hand: it needs GHC).
 
+**Case fold.** `tx.fold` is Data.Text's `toCaseFold` (Unicode's full case
+folding, to compare text without regard to case): each code point's
+`toLower` but for 297 (U+00DF `ss`, final sigma `σ`, U+FB01 `fi`, the
+Cherokee lower case letters their upper case, ...), which `Uni.bend`'s
+fold tree holds (`probe/uni.txt`'s F lines). A loop, as `tx.lower`.
+Checked: `probe/Fold.bend`, `tx.fold` against `toCaseFold` on every code
+point: `runghc probe/FoldDump.hs > fold.txt && ./fold fold.txt`, 4352 of
+4352 lines the same (by hand).
+
 **Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
 --verdict`: ALL PROOFS CHECK): case is a morphism of text, the case of two
 pieces joined is their cases joined (`lower_append`, `upper_append`), and
@@ -48,8 +58,11 @@ the empty text's is the empty text (`lower_empty`, `upper_empty`); with the
 values `lower_names` and `upper_names` (Latin-1, a code point that becomes
 two); and the loops make what the definitions make (`lower_spec`,
 `upper_spec`: what a loop has made, reversed onto the rest, is what it
-started from, then the definition's text, then the rest). Mutants
-(`./mutants.sh`, each caught): lower-ascii-only, lower-forgets-rest,
+started from, then the definition's text, then the rest); and so the case
+fold (`fold_append`, `fold_spec`, `fold_empty`, `fold_names`: "Straße ΣΑΣ
+ς ﬁ Ꭰ ꭰ İ" is "strasse σασ σ fi Ꭰ Ꭰ i̇", as GHC has it). Mutants
+(`./mutants.sh`, each caught): fold-keeps-sharp-s, fold-loop-lowers,
+lower-ascii-only, lower-forgets-rest,
 lower-loop-not-reversed, lower-spec-forgets-rest, upper-empty-is-a-space,
 upper-latin1-shifted, upper-loop-keeps-case.
 

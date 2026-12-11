@@ -277,3 +277,27 @@ def tx.title.rev(s: String, +inword: Bool, acc: String) -> String:
 
 def tx.title(s: String) -> String:
   tx.rev.onto(tx.title.rev(s, False{}, ""), "")
+
+# Data.Text's toCaseFold: each code point's full case fold (Unicode's
+# CaseFolding, its C and F rows, as Data.Text's): its toLower but for 297
+# code points (Uni.bend's tx.fold.c), so U+00DF becomes ss, final sigma
+# sigma, U+FB01 fi, and the Cherokee lower case letters their upper case.
+# To compare text without regard to case, compare the folds. A loop as
+# tx.lower (fold_spec)
+def tx.fold.spec(s: String) -> String:
+  match s:
+    case SNil{}:
+      SNil{}
+    case SCon{Chr{c}, t}:
+      String.append(U.tx.fold.c(c), tx.fold.spec(t))
+
+# s's case fold, reversed onto acc (a loop)
+def tx.fold.rev(s: String, acc: String) -> String:
+  match s:
+    case SNil{}:
+      acc
+    case SCon{Chr{c}, t}:
+      tx.fold.rev(t, tx.rev.onto(U.tx.fold.c(c), acc))
+
+def tx.fold(s: String) -> String:
+  tx.rev.onto(tx.fold.rev(s, ""), "")

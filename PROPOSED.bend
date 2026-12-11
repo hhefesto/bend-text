@@ -43,3 +43,22 @@ law lower_names:
 
 law upper_names:
   {X.tx.upper("Weiß ÿ çé") == "WEISS Ÿ ÇÉ" : String}
+
+# The case fold is a morphism of text too, its loop is its definition, and
+# it folds what toLower would not (U+00DF, final sigma, a ligature, the
+# Cherokee lower case) as Data.Text's toCaseFold does (GHC 9.10.3, text
+# 2.1.3: "strasse σασ σ fi Ꭰ Ꭰ i̇")
+law fold_append:
+  for +a: String
+  for +b: String
+  {X.tx.fold(String.append(a, b)) == String.append(X.tx.fold(a), X.tx.fold(b)) : String}
+
+law fold_spec:
+  for +s: String
+  {X.tx.fold(s) == X.tx.fold.spec(s) : String}
+
+law fold_empty:
+  {X.tx.fold("") == "" : String}
+
+law fold_names:
+  {X.tx.fold("Straße ΣΑΣ ς ﬁ Ꭰ ꭰ İ") == "strasse σασ σ fi Ꭰ Ꭰ i̇" : String}
