@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-11 07:20:56.867928906 -0600
++++ b/Text.bend	2026-12-11 07:20:56.870429620 -0600
+@@ -184,7 +184,7 @@
+     case tx.Two{x, SNil{}}:
+       tx.Two{"", s}
+     case tx.Two{x, y}:
+-      tx.Two{String.reverse(y), String.reverse(x)}
++      tx.Two{String.reverse(x), String.reverse(y)}
+ 
+ # Data.Text's breakOnEnd: s at its last `needle` (not empty): up to it and
+ # with it, and what follows; "" and s when there is none. The last one is

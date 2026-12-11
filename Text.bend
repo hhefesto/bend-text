@@ -179,6 +179,37 @@ def tx.break.on(+needle: String, s: String) -> tx.Two:
     case SCon{+h, +t}:
       tx.break.at(String.starts_with(SCon{h, t}, needle), h, t, u => tx.break.on(needle, t))
 
+def tx.break.end.of(p: tx.Two, +s: String) -> tx.Two:
+  match p:
+    case tx.Two{x, SNil{}}:
+      tx.Two{"", s}
+    case tx.Two{x, y}:
+      tx.Two{String.reverse(y), String.reverse(x)}
+
+# Data.Text's breakOnEnd: s at its last `needle` (not empty): up to it and
+# with it, and what follows; "" and s when there is none. The last one is
+# the one that ends last (of "aa" in "aaa", the one that ends the text):
+# the first `needle` reversed in s reversed
+def tx.break.on.end(+needle: String, +s: String) -> tx.Two:
+  tx.break.end.of(tx.break.on(String.reverse(needle), String.reverse(s)), s)
+
+# breakOnEnd's halves: up to the last needle and with it, what follows
+def tx.two.a(p: tx.Two) -> String:
+  match p:
+    case tx.Two{a, b}:
+      a
+
+def tx.two.b(p: tx.Two) -> String:
+  match p:
+    case tx.Two{a, b}:
+      b
+
+def tx.break.end.a(+needle: String, +s: String) -> String:
+  tx.two.a(tx.break.on.end(needle, s))
+
+def tx.break.end.b(+needle: String, +s: String) -> String:
+  tx.two.b(tx.break.on.end(needle, s))
+
 def tx.split.at(hit: Bool, +h: Char, +t: String, +n: Nat, acc: String, more: String -> List<&2, String>, skip: Unit -> List<&2, String>) -> List<&2, String>:
   match hit:
     case True{}:

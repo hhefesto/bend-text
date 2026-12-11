@@ -1,7 +1,8 @@
 # text: Data.Text on Bend's String (text, Data.Char)
 
 What the backend does with Data.Text: `isSpace` (Latin-1 and Unicode's
-space separators), strip, words, lines, splitOn, breakOn, prefixes and
+space separators), strip, words, lines, splitOn, breakOn, breakOnEnd
+(`tx.break.on.end`), prefixes and
 suffixes, isInfixOf (`tx.is.infix`), from the end, case (`tx.lower`,
 `tx.upper`, `tx.title`, `tx.fold`) and what
 Data.Char says a code point is (`tx.is.letter`, ...), and bytes read as
@@ -75,12 +76,16 @@ started from, then the definition's text, then the rest); and so the case
 fold (`fold_append`, `fold_spec`, `fold_empty`, `fold_names`: "Straße ΣΑΣ
 ς ﬁ Ꭰ ꭰ İ" is "strasse σασ σ fi Ꭰ Ꭰ i̇", as GHC has it); and
 `infix_names` (a piece inside, at either end, the empty text in the empty
-text; not one that runs past the end, nor one in another case); and of
+text; not one that runs past the end, nor one in another case);
+`break_end_names` (breakOnEnd at the last needle, of one character or
+more; of two that overlap, the one that ends last; none: "" and the whole
+text); and of
 `tx.utf8.lenient`, `utf8_empty`, `utf8_names` (each length's first and last
 code point, both sides of the surrogates) and `utf8_marks` (a stray byte, a
 sequence broken or cut short, longer forms than needed, a surrogate, past
 U+10FFFF, a first byte of none: U+FFFD for each byte). Mutants
-(`./mutants.sh`, each caught): fold-keeps-sharp-s, fold-loop-lowers,
+(`./mutants.sh`, each caught): break-end-halves-swapped,
+break-end-none-whole-first, fold-keeps-sharp-s, fold-loop-lowers,
 infix-past-end, lower-ascii-only, lower-forgets-rest,
 lower-loop-not-reversed, lower-spec-forgets-rest, upper-empty-is-a-space,
 upper-latin1-shifted, upper-loop-keeps-case, utf8-broken-one-mark,

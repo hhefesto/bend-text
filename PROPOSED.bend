@@ -67,6 +67,12 @@ law fold_empty:
 law infix_names:
   {[X.tx.is.infix("ick", "nickel"), X.tx.is.infix("ni", "nickel"), X.tx.is.infix("kel", "nickel"), X.tx.is.infix("", ""), X.tx.is.infix("kels", "nickel"), X.tx.is.infix("Ni", "nickel")] == [True{}, True{}, True{}, True{}, False{}, False{}] : List<&2, Bool>}
 
+# breakOnEnd: at the last needle, a needle of one character or more, the
+# one that ends last when two overlap, none ("" and the whole text); each
+# pair as its two texts
+law break_end_names:
+  {[X.tx.break.end.a("/", "a/b/c"), X.tx.break.end.b("/", "a/b/c"), X.tx.break.end.a("::", "a::b::c"), X.tx.break.end.b("::", "a::b::c"), X.tx.break.end.a("aa", "aaa"), X.tx.break.end.b("aa", "aaa"), X.tx.break.end.a("/", "abc"), X.tx.break.end.b("/", "abc"), X.tx.break.end.a("/g/", "x/g/g/5"), X.tx.break.end.b("/g/", "x/g/g/5")] == ["a/b/", "c", "a::b::", "c", "aaa", "", "", "abc", "x/g/g/", "5"] : List<&2, String>}
+
 law fold_names:
   {X.tx.fold("Straße ΣΑΣ ς ﬁ Ꭰ ꭰ İ") == "strasse σασ σ fi Ꭰ Ꭰ i̇" : String}
 

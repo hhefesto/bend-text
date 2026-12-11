@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-11 07:20:56.896381409 -0600
++++ b/Text.bend	2026-12-11 07:20:56.898430346 -0600
+@@ -182,7 +182,7 @@
+ def tx.break.end.of(p: tx.Two, +s: String) -> tx.Two:
+   match p:
+     case tx.Two{x, SNil{}}:
+-      tx.Two{"", s}
++      tx.Two{s, ""}
+     case tx.Two{x, y}:
+       tx.Two{String.reverse(y), String.reverse(x)}
+ 

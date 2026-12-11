@@ -192,6 +192,9 @@ def Proposed.fold_names():
 def Proposed.infix_names():
   {==}
 
+def Proposed.break_end_names():
+  {==}
+
 def Proposed.lower_empty():
   {==}
 
