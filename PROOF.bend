@@ -5,6 +5,7 @@ import Base
 import ./Case.bend as K
 import ./Uni.bend as U
 import ./Text.bend as X
+import ./Utf8.bend as U8
 import ./PROPOSED.bend as Proposed
 
 # joining text is associative
@@ -201,4 +202,13 @@ def Proposed.lower_names():
   {==}
 
 def Proposed.upper_names():
+  {==}
+
+def Proposed.utf8_empty():
+  {==}
+
+def Proposed.utf8_names():
+  {==}
+
+def Proposed.utf8_marks():
   {==}

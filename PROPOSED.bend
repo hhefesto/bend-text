@@ -3,6 +3,7 @@
 
 import Base
 import ./Text.bend as X
+import ./Utf8.bend as U8
 
 # Case is a morphism of text (Elliott's type class morphism, for the monoid
 # of text): the lower case of two pieces joined is their lower cases joined,
@@ -68,3 +69,19 @@ law infix_names:
 
 law fold_names:
   {X.tx.fold("Straße ΣΑΣ ς ﬁ Ꭰ ꭰ İ") == "strasse σασ σ fi Ꭰ Ꭰ i̇" : String}
+
+# decodeUtf8Lenient: no bytes are no text; well-formed UTF-8 is its code
+# points (each length's first and last, both sides of the surrogates); and
+# a byte that is part of no well-formed sequence is U+FFFD, each one: a
+# stray byte, a sequence broken (its held bytes each, the breaking byte
+# read anew) or cut short by the end, a longer form than needed (C0 AF,
+# E0 9F BF, F0 8F BF BF, C1 BF), a surrogate (ED A0 80), past U+10FFFF
+# (F4 90 80 80), a first byte of none (F8): what text 2.1.3 answers
+law utf8_empty:
+  {U8.tx.utf8.lenient([]) == "" : String}
+
+law utf8_names:
+  {U8.tx.utf8.lenient([97, 195, 169, 226, 130, 172, 240, 159, 152, 128, 0, 127, 194, 128, 223, 191, 224, 160, 128, 237, 159, 191, 238, 128, 128, 239, 191, 191, 240, 144, 128, 128, 244, 143, 191, 191]) == "a\u{E9}\u{20AC}\u{1F600}\u{0}\u{7F}\u{80}\u{7FF}\u{800}\u{D7FF}\u{E000}\u{FFFF}\u{10000}\u{10FFFF}" : String}
+
+law utf8_marks:
+  {U8.tx.utf8.lenient([97, 255, 98, 226, 130, 32, 192, 175, 32, 237, 160, 128, 32, 244, 144, 128, 128, 32, 248, 136, 128, 128, 128, 32, 224, 159, 191, 32, 240, 143, 191, 191, 32, 193, 191, 32, 240, 159, 152, 65, 226, 130, 226, 130, 172, 240, 159, 152]) == "a\u{FFFD}b\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\u{FFFD}A\u{FFFD}\u{FFFD}\u{20AC}\u{FFFD}\u{FFFD}\u{FFFD}" : String}

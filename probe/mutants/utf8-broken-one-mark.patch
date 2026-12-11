@@ -1,0 +1,11 @@
+--- a/Utf8.bend	2026-12-11 03:50:27.483190314 -0600
++++ b/Utf8.bend	2026-12-11 03:50:27.487101861 -0600
+@@ -78,7 +78,7 @@
+     case False{} True{} False{}:
+       tx.utf8.St{(need - 1 : U32), U32.or(U32.shln(code, 6n), U32.and(b, 63)), 128, 191, (held + 1 : U32), out}
+     case False{} False{} _:
+-      tx.utf8.begin(b, tx.utf8.marks(held, out))
++      tx.utf8.begin(b, SCon{Chr{65533}, out})
+ 
+ def tx.utf8.step(st: tx.utf8.St, +b: U32) -> tx.utf8.St:
+   match st:

@@ -1,0 +1,11 @@
+--- a/Utf8.bend	2026-12-11 03:50:27.499970279 -0600
++++ b/Utf8.bend	2026-12-11 03:50:27.504597778 -0600
+@@ -89,7 +89,7 @@
+ def tx.utf8.end(st: tx.utf8.St) -> String:
+   match st:
+     case tx.utf8.St{need, code, lo, hi, +held, out}:
+-      String.reverse(tx.utf8.marks(held, out))
++      String.reverse(out)
+ 
+ def tx.utf8.go(bs: List<&2, U32>, st: tx.utf8.St) -> String:
+   match bs:

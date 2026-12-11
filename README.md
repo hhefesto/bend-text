@@ -4,7 +4,8 @@ What the backend does with Data.Text: `isSpace` (Latin-1 and Unicode's
 space separators), strip, words, lines, splitOn, breakOn, prefixes and
 suffixes, isInfixOf (`tx.is.infix`), from the end, case (`tx.lower`,
 `tx.upper`, `tx.title`, `tx.fold`) and what
-Data.Char says a code point is (`tx.is.letter`, ...). Each means
+Data.Char says a code point is (`tx.is.letter`, ...), and bytes read as
+UTF-8 as `decodeUtf8Lenient` reads them (`tx.utf8.lenient`). Each means
 Data.Text's function of that name.
 
 **Case.** `tx.lower` and `tx.upper` are Data.Text's `toLower` and
@@ -51,6 +52,18 @@ Checked: `probe/Fold.bend`, `tx.fold` against `toCaseFold` on every code
 point: `runghc probe/FoldDump.hs > fold.txt && ./fold fold.txt`, 4352 of
 4352 lines the same (by hand).
 
+**UTF-8.** `Utf8.bend`'s `tx.utf8.lenient` is Data.Text.Encoding's
+`decodeUtf8Lenient` on bytes (a list of U32, as bend-wire and bend-files
+have them): well-formed UTF-8 (the shortest form only, no surrogate,
+nothing past U+10FFFF) is its code points, and a byte that is part of no
+well-formed sequence is U+FFFD, one for each such byte. Where a sequence
+fails, text 2.1.3 replaces its first byte and reads on from the next, so
+`E2 82 20` is two U+FFFD and a space, `ED A0 80` three, and a sequence the
+end cuts short one for each byte it had (not one for the sequence, as a
+browser's decoder gives). A loop over the bytes, so of any length. Checked
+against a Haskell backend's answers for the bytes of the laws below
+(xpsoasis's manual reader, which reads an HTML file this way).
+
 **Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
 --verdict`: ALL PROOFS CHECK): case is a morphism of text, the case of two
 pieces joined is their cases joined (`lower_append`, `upper_append`), and
@@ -62,11 +75,16 @@ started from, then the definition's text, then the rest); and so the case
 fold (`fold_append`, `fold_spec`, `fold_empty`, `fold_names`: "Straße ΣΑΣ
 ς ﬁ Ꭰ ꭰ İ" is "strasse σασ σ fi Ꭰ Ꭰ i̇", as GHC has it); and
 `infix_names` (a piece inside, at either end, the empty text in the empty
-text; not one that runs past the end, nor one in another case). Mutants
+text; not one that runs past the end, nor one in another case); and of
+`tx.utf8.lenient`, `utf8_empty`, `utf8_names` (each length's first and last
+code point, both sides of the surrogates) and `utf8_marks` (a stray byte, a
+sequence broken or cut short, longer forms than needed, a surrogate, past
+U+10FFFF, a first byte of none: U+FFFD for each byte). Mutants
 (`./mutants.sh`, each caught): fold-keeps-sharp-s, fold-loop-lowers,
 infix-past-end, lower-ascii-only, lower-forgets-rest,
 lower-loop-not-reversed, lower-spec-forgets-rest, upper-empty-is-a-space,
-upper-latin1-shifted, upper-loop-keeps-case.
+upper-latin1-shifted, upper-loop-keeps-case, utf8-broken-one-mark,
+utf8-cut-short-dropped, utf8-surrogates-read.
 
 ## This repository
 

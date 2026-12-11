@@ -1,0 +1,11 @@
+--- a/Utf8.bend	2026-12-11 03:50:27.492210241 -0600
++++ b/Utf8.bend	2026-12-11 03:50:27.495712172 -0600
+@@ -29,7 +29,7 @@
+   Bool.pick(U32, U32.is_eq(b, 224), 160, Bool.pick(U32, U32.is_eq(b, 240), 144, 128))
+ 
+ def tx.utf8.hi(+b: U32) -> U32:
+-  Bool.pick(U32, U32.is_eq(b, 237), 159, Bool.pick(U32, U32.is_eq(b, 244), 143, 191))
++  Bool.pick(U32, U32.is_eq(b, 237), 191, Bool.pick(U32, U32.is_eq(b, 244), 143, 191))
+ 
+ # the read so far: the bytes the sequence being read still needs (0: none
+ # is being read), its code point so far, the bounds of its next byte, how
