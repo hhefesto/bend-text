@@ -2,8 +2,8 @@
 
 What the backend does with Data.Text: `isSpace` (Latin-1 and Unicode's
 space separators), strip, words, lines, splitOn, breakOn, prefixes and
-suffixes, from the end, case (`tx.lower`, `tx.upper`, `tx.title`,
-`tx.fold`) and what
+suffixes, isInfixOf (`tx.is.infix`), from the end, case (`tx.lower`,
+`tx.upper`, `tx.title`, `tx.fold`) and what
 Data.Char says a code point is (`tx.is.letter`, ...). Each means
 Data.Text's function of that name.
 
@@ -60,9 +60,11 @@ two); and the loops make what the definitions make (`lower_spec`,
 `upper_spec`: what a loop has made, reversed onto the rest, is what it
 started from, then the definition's text, then the rest); and so the case
 fold (`fold_append`, `fold_spec`, `fold_empty`, `fold_names`: "Straße ΣΑΣ
-ς ﬁ Ꭰ ꭰ İ" is "strasse σασ σ fi Ꭰ Ꭰ i̇", as GHC has it). Mutants
+ς ﬁ Ꭰ ꭰ İ" is "strasse σασ σ fi Ꭰ Ꭰ i̇", as GHC has it); and
+`infix_names` (a piece inside, at either end, the empty text in the empty
+text; not one that runs past the end, nor one in another case). Mutants
 (`./mutants.sh`, each caught): fold-keeps-sharp-s, fold-loop-lowers,
-lower-ascii-only, lower-forgets-rest,
+infix-past-end, lower-ascii-only, lower-forgets-rest,
 lower-loop-not-reversed, lower-spec-forgets-rest, upper-empty-is-a-space,
 upper-latin1-shifted, upper-loop-keeps-case.
 
@@ -88,15 +90,15 @@ source (or its `packages.default`) there.
 
 ## From the Bend hub
 
-Published as `hhefesto-text@1.2.0.0` (`0x3ae624b70460f2de079f60f2e668331c`, public and permanent, MIT), the package
+Published as `hhefesto-text@1.3.0.0` (`0xfb98e2e9abd5c7efaa400e52f3fda1dc`, public and permanent, MIT), the package
 `nix build .#hub` makes (`checks.hub` checks it alone, under --verdict):
 
 ```python
-import hhefesto-text@1.2.0.0/Text.bend as M
+import hhefesto-text@1.3.0.0/Text.bend as M
 ```
 
 Every module is in it at the path it has here (`hub/Package.bend`, its
-entry, imports them all). Version 1.0.0.0 (2026-11-22) has no tx.lower or tx.upper; 1.0.1.0 (2026-12-09, `0xb11290fe1d6fdc33cbc0dc7dbbe423e4`) no tx.title or Uni.bend; 1.1.0.0 (2026-12-11, `0x94b1bbc26dd43f84f84a73c8f8594930`) no tx.fold. Fetched from the hub into an empty
+entry, imports them all). Version 1.0.0.0 (2026-11-22) has no tx.lower or tx.upper; 1.0.1.0 (2026-12-09, `0xb11290fe1d6fdc33cbc0dc7dbbe423e4`) no tx.title or Uni.bend; 1.1.0.0 (2026-12-11, `0x94b1bbc26dd43f84f84a73c8f8594930`) no tx.fold; 1.2.0.0 (2026-12-11, `0x3ae624b70460f2de079f60f2e668331c`) no tx.is.infix. Fetched from the hub into an empty
 `BEND_LIB`, it checks and runs under Bend 2.0.39 (2026-12-11).
 To publish a new version, in a writable copy of `nix build .#hub`:
 `bend Package.bend --publish hhefesto-text@VERSION` (after `bend login`).
