@@ -15,7 +15,7 @@
       bend = bend-frp.packages.${system}.bend;
       # the libraries this one imports (../bend-NAME/), put beside it
       deps = [  ];
-      modules = [ "Case" "Text" ];
+      modules = [ "Case" "Uni" "Text" ];
       # what the hub's package holds beside hub/Package.bend and the LICENSE
       hubFiles = modules ++ [ "PROOF" "PROPOSED" ];
       # modules over foreign (C) effects: the check names those defs, and
@@ -81,6 +81,13 @@
         case = inSource "case" [ pkgs.nodejs ] ''
           bend Text.bend -o text.mjs
           node probe/case.mjs ./text.mjs
+        '';
+        # Uni.bend's classes against GHC's (probe/uni.txt, probe/UniDump.hs's
+        # dump), at both ends of each of its 1903 ranges
+        uni = inSource "uni" [ pkgs.clang ] ''
+          bend probe/Uni.bend -o uni
+          ./uni probe/uni.txt | tee uni.log
+          grep -qx '1903 same, 0 differ' uni.log
         '';
         modules = inSource "modules" [ ] (lib.concatMapStrings (m: ''
           echo "== ${m}"

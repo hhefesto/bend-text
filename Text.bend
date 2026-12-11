@@ -1,10 +1,13 @@
 import Base
 import ./Case.bend as K
+import ./Uni.bend as U
 
 # Text: what the Haskell backend does with Data.Text and Data.Char, on
 # Bend's String (a list of code points): white space as Data.Char.isSpace
 # has it, strip, words, lines, breaking and splitting on a needle, prefixes
-# and infixes, cutting from the end, and case (toLower, toUpper).
+# and infixes, cutting from the end, case (toLower, toUpper, toTitle), and
+# what Data.Char says a code point is (isLetter, isMark, isNumber,
+# isAlphaNum).
 #
 # What each means is Data.Text's function of the same name, on the same
 # code points; probe/Text.bend checks them on examples.
@@ -15,6 +18,22 @@ import ./Case.bend as K
 def tx.space(+c: U32) -> Bool:
   U32.is_eq(c, 32) || (U32.is_ge(c, 9) && U32.is_le(c, 13)) || U32.is_eq(c, 160)
     || (U32.is_ge(c, 5760) && (U32.is_eq(c, 5760) || (U32.is_ge(c, 8192) && U32.is_le(c, 8202)) || U32.is_eq(c, 8239) || U32.is_eq(c, 8287) || U32.is_eq(c, 12288)))
+
+
+# What Data.Char says a code point is (GHC 9.10.3's base: Unicode 15.1;
+# Uni.bend): a letter (isLetter, isAlpha), a mark (isMark), a number
+# (isNumber), a letter or number (isAlphaNum)
+def tx.is.letter(+c: U32) -> Bool:
+  U32.is_eq(U.tx.uni.k(c), 1)
+
+def tx.is.mark(+c: U32) -> Bool:
+  U32.is_eq(U.tx.uni.k(c), 2)
+
+def tx.is.number(+c: U32) -> Bool:
+  U32.is_eq(U.tx.uni.k(c), 3)
+
+def tx.is.alnum(+c: U32) -> Bool:
+  tx.is.letter(c) || tx.is.number(c)
 
 def tx.drop.at(sp: Bool, +c: U32, t: String, more: Unit -> String) -> String:
   match sp:
@@ -240,3 +259,21 @@ def tx.upper.rev(s: String, acc: String) -> String:
 
 def tx.upper(s: String) -> String:
   tx.rev.onto(tx.upper.rev(s, ""), "")
+
+# Data.Text's toTitle: in each word (a run of characters that are not
+# spaces), the characters up to its first letter title cased (that letter
+# too: U+01C6 becomes U+01C5, U+FB01 "Fi"), the ones after it lower cased;
+# spaces as they are. So "o'neil and 1st place" is "O'neil And 1St Place".
+# A loop, as tx.lower
+def tx.title.one(+c: U32, +inword: Bool) -> String:
+  Bool.pick(String, tx.space(c), SCon{Chr{c}, ""}, Bool.pick(String, inword, K.tx.lower.c(c), U.tx.title.c(c)))
+
+def tx.title.rev(s: String, +inword: Bool, acc: String) -> String:
+  match s:
+    case SNil{}:
+      acc
+    case SCon{Chr{+c}, t}:
+      tx.title.rev(t, Bool.not(tx.space(c)) && (inword || tx.is.letter(c)), tx.rev.onto(tx.title.one(c, inword), acc))
+
+def tx.title(s: String) -> String:
+  tx.rev.onto(tx.title.rev(s, False{}, ""), "")

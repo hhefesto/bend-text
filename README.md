@@ -2,7 +2,8 @@
 
 What the backend does with Data.Text: `isSpace` (Latin-1 and Unicode's
 space separators), strip, words, lines, splitOn, breakOn, prefixes and
-suffixes, from the end, and case: `tx.lower` and `tx.upper`. Each means
+suffixes, from the end, case (`tx.lower`, `tx.upper`, `tx.title`) and what
+Data.Char says a code point is (`tx.is.letter`, ...). Each means
 Data.Text's function of that name.
 
 **Case.** `tx.lower` and `tx.upper` are Data.Text's `toLower` and
@@ -20,6 +21,25 @@ have made, the whole reversed once), so a text of any length: the
 definition, compiled to JavaScript, is a call deep per character and
 overflowed node's stack at 9,000 characters (a page lower-casing a
 patient's joined diagnoses for its search); the loop did 300,000 in 0.18 s.
+
+**Title case and classes.** `tx.title` is Data.Text's `toTitle`: in each
+word (a run of characters that are not spaces) the characters up to its
+first letter title cased, the rest lower cased (`"o'neil and 1st place"`
+is `"O'neil And 1St Place"`; U+01C6 becomes U+01C5, U+FB01 `Fi`).
+`tx.is.letter`, `tx.is.mark`, `tx.is.number` and `tx.is.alnum` are
+Data.Char's `isLetter`, `isMark`, `isNumber` and `isAlphaNum`. Both come
+from `Uni.bend`: each code point's class (1903 ranges) and its title case
+where it is not its upper case (135 code points), each a balanced tree of
+comparisons (about 11 for any code point). It is written by
+`probe/UniGen.bend` from `probe/uni.txt`, which `probe/UniDump.hs` dumps
+from GHC 9.10.3's base (Unicode 15.1) and text 2.1.3, the libraries the
+Haskell backends this is for were built with (Bend has no copy of
+Unicode's data). Checked: `probe/Uni.bend`, the class at both ends of
+every range (1903 of 1903, `nix flake check`'s `uni`); `probe/Title.bend`,
+`tx.title` against Data.Text's `toTitle` on every code point, each as a
+word of its own twice (title cased, then lower cased in its word):
+`runghc probe/TitleDump.hs > title.txt && ./title title.txt`, 4352 of 4352
+lines the same (by hand: it needs GHC).
 
 **Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
 --verdict`: ALL PROOFS CHECK): case is a morphism of text, the case of two
