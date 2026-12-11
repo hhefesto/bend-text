@@ -1,0 +1,11 @@
+--- a/Text.bend	2026-12-11 02:37:19.641297135 -0600
++++ b/Text.bend	2026-12-11 02:37:20.829187265 -0600
+@@ -155,7 +155,7 @@
+ def tx.is.infix(+n: String, h: String) -> Bool:
+   match h:
+     case SNil{}:
+-      String.is_empty(n)
++      True{}
+     case SCon{c, +t}:
+       tx.infix.at(String.starts_with(SCon{c, t}, n), u => tx.is.infix(n, t))
+ 

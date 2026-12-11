@@ -60,5 +60,11 @@ law fold_spec:
 law fold_empty:
   {X.tx.fold("") == "" : String}
 
+# isInfixOf: a piece inside, at the start, at the end, the empty text in
+# the empty text; not a piece that runs past the end, nor one in another
+# case
+law infix_names:
+  {[X.tx.is.infix("ick", "nickel"), X.tx.is.infix("ni", "nickel"), X.tx.is.infix("kel", "nickel"), X.tx.is.infix("", ""), X.tx.is.infix("kels", "nickel"), X.tx.is.infix("Ni", "nickel")] == [True{}, True{}, True{}, True{}, False{}, False{}] : List<&2, Bool>}
+
 law fold_names:
   {X.tx.fold("Straße ΣΑΣ ς ﬁ Ꭰ ꭰ İ") == "strasse σασ σ fi Ꭰ Ꭰ i̇" : String}

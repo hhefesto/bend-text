@@ -142,6 +142,23 @@ def tx.strip.prefix(+p: String, +s: String) -> Maybe<&2, String>:
 def tx.strip.suffix(+p: String, +s: String) -> Maybe<&2, String>:
   Bool.pick(Maybe<&2, String>, String.ends_with(s, p), Some{String.take(s, Nat.sub(String.length(s), String.length(p)))}, None{})
 
+# Data.Text's isInfixOf: whether n occurs in h (the empty text occurs in
+# every text). A loop: from each place of h, whether h goes on with n; the
+# rest looked at only when it does not
+def tx.infix.at(hit: Bool, more: Unit -> Bool) -> Bool:
+  match hit:
+    case True{}:
+      True{}
+    case False{}:
+      more(Unit{})
+
+def tx.is.infix(+n: String, h: String) -> Bool:
+  match h:
+    case SNil{}:
+      String.is_empty(n)
+    case SCon{c, +t}:
+      tx.infix.at(String.starts_with(SCon{c, t}, n), u => tx.is.infix(n, t))
+
 def tx.break.cons(+h: Char, p: tx.Two) -> tx.Two:
   match p:
     case tx.Two{a, b}:

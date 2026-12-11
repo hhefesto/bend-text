@@ -188,6 +188,9 @@ def Proposed.fold_empty():
 def Proposed.fold_names():
   {==}
 
+def Proposed.infix_names():
+  {==}
+
 def Proposed.lower_empty():
   {==}
 
